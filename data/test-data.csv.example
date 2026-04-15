@@ -1,0 +1,15 @@
+## CSV Data-Driven Testing Template
+## Rename to test-data.csv and configure CSVDataSet in JMeter
+##
+## This enables parameterized testing with different inputs per thread
+## Example: different user accounts, different org IDs, different filter values
+##
+## Usage in JMeter:
+##   1. Enable CSV Data Set Config element in the test plan
+##   2. Set filename to: data/test-data.csv
+##   3. Set Variable Names to match columns below
+
+email,password,org_id,app_id
+user1@example.com,password1,10000,2
+user2@example.com,password2,10001,2
+user3@example.com,password3,10002,2

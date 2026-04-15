@@ -1,0 +1,90 @@
+name: JMeter Performance Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      threads:
+        description: 'Number of concurrent users'
+        required: false
+        default: '10'
+      duration:
+        description: 'Test duration in seconds'
+        required: false
+        default: '60'
+
+jobs:
+  performance-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
+      - name: Download JMeter 5.6.3
+        run: |
+          wget -q https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+          tar -xzf apache-jmeter-5.6.3.tgz
+          echo "$GITHUB_WORKSPACE/apache-jmeter-5.6.3/bin" >> $GITHUB_PATH
+
+      - name: Create results and reports directories
+        run: |
+          mkdir -p results reports/html-report
+
+      - name: Run JMeter Performance Tests
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          API_EMAIL: ${{ secrets.API_EMAIL }}
+          API_PASSWORD: ${{ secrets.API_PASSWORD }}
+        run: |
+          apache-jmeter-5.6.3/bin/jmeter -n \
+            -t test-plans/TestPlan_GraphQL_Performance.jmx \
+            -l results/results.jtl \
+            -e -o reports/html-report \
+            -Jurl="${API_URL:-api.example.com}" \
+            -Jemail="${API_EMAIL:-test@example.com}" \
+            -Jpassword="${API_PASSWORD:-your_password}" \
+            -Jthreads="${{ github.event.inputs.threads || '10' }}" \
+            -Jduration="${{ github.event.inputs.duration || '60' }}" \
+            2>&1 | tee jmeter-run.log
+
+      - name: Check for test failures
+        run: |
+          if grep -q "summary =" jmeter-run.log; then
+            ERROR_COUNT=$(grep "summary =" jmeter-run.log | tail -1 | grep -oP 'Err:\s+\K\d+' || echo "0")
+            echo "Error count: $ERROR_COUNT"
+            if [ "$ERROR_COUNT" -gt "0" ]; then
+              echo "Performance test had $ERROR_COUNT errors!"
+              exit 1
+            fi
+          fi
+
+      - name: Upload JTL results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jmeter-results-jtl
+          path: results/results.jtl
+
+      - name: Upload HTML Performance Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jmeter-html-report
+          path: reports/html-report/
+
+      - name: Upload JMeter log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jmeter-run-log
+          path: jmeter-run.log

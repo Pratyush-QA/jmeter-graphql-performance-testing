@@ -1,0 +1,27 @@
+# ============================================================
+# JMeter User Properties — Environment Configuration Template
+# ============================================================
+# Copy this file to JMETER_HOME/bin/user.properties
+# Fill in your values, then restart JMeter
+#
+# These values map to ${__P(variable, default)} in the test plan
+# ============================================================
+
+# Target API base URL (no protocol, no trailing slash)
+url=api.example.com
+
+# Login credentials for token generation
+email=test@example.com
+password=your_password_here
+
+# ============================================================
+# Optional: Thread configuration overrides
+# ============================================================
+# threads=10
+# rampup=5
+# duration=60
+
+# ============================================================
+# NEVER commit user.properties to Git — it contains secrets
+# Add to .gitignore: user.properties
+# ============================================================

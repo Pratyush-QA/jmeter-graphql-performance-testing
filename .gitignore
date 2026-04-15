@@ -1,0 +1,28 @@
+# JMeter generated output — never commit these
+results/
+results/*.jtl
+results/*.csv
+reports/html-report/
+reports/*.jtl
+
+# JMeter temp/log files
+*.log
+jmeter.log
+jmeter-server.log
+
+# user.properties contains credentials — never commit
+user.properties
+bin/user.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Java
+*.class
+*.jar
